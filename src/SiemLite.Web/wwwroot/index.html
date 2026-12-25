@@ -1,0 +1,810 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIEM LITE // Siber Tehdit Komuta Merkezi — Emir Uluay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- ÜST KOMUTA ÇUBUĞU (Sol menü yok — yatay yeni nesil HUD navigasyonu) -->
+  <header class="cmd-header">
+    <div class="cmd-left">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+          <path d="M16 2L28 7V15.5C28 22.8 22.9 28.6 16 30.5C9.1 28.6 4 22.8 4 15.5V7L16 2Z" stroke="#b4ff39" stroke-width="2" fill="rgba(180,255,57,0.08)"/>
+          <path d="M11 16.5L14.5 20L21.5 12.5" stroke="#b4ff39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-stack">
+        <div class="brand-line">
+          <span class="brand-name">SIEM LITE</span>
+          <span class="brand-tag">CORE v1.0</span>
+        </div>
+        <div class="brand-meta">
+          <span id="hostNameLabel">HOST</span>
+          <span class="sep">/</span>
+          <span id="dbProviderSub">SQL ENGINE</span>
+          <span class="sep">/</span>
+          <span class="author-inline">EMİR ULUAY</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="cmd-nav" aria-label="Ana Menü">
+      <button class="nav-pill active" data-tab="overview">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Komuta Merkezi
+      </button>
+      <button class="nav-pill" data-tab="alerts">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Tehditler
+        <span class="pill-count" id="navAlertBadge">0</span>
+      </button>
+      <button class="nav-pill" data-tab="logs">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        Canlı Akış
+      </button>
+      <button class="nav-pill" data-tab="soar">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        SOAR &amp; İstihbarat
+      </button>
+      <button class="nav-pill" data-tab="rules">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Kurallar
+      </button>
+      <button class="nav-pill" data-tab="about">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Mimari &amp; Hakkında
+      </button>
+    </nav>
+
+    <div class="cmd-right">
+      <div class="live-indicator" title="Otomatik canlı yenileme durumu">
+        <span class="pulse-dot"></span>
+        <span id="realtimeBadge">CANLI</span>
+        <label class="mini-switch" title="8 saniyede bir otomatik güncelle">
+          <input type="checkbox" id="autoRefreshToggle" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="/api/reports/incident" target="_blank" title="Yönetici ve Olay Müdahale PDF Raporu">
+        PDF Rapor
+      </a>
+      <a class="btn btn-ghost btn-sm" href="/api/reports/alerts.csv" title="Alarmları Türkçe Excel (CSV) indir">
+        Excel
+      </a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- CANLI GÖREV ANLATICISI & 1-TIK KOMUT ŞERİDİ -->
+    <section class="mission-strip" id="missionStrip">
+      <div class="mission-copy">
+        <div class="mission-eyebrow">
+          <span class="eyebrow-dot" id="missionDot"></span>
+          <span id="missionTag">CANLI GÜVENLİK DURUMU</span>
+          <span class="mono muted" id="lastSyncLabel">Senkron: -</span>
+        </div>
+        <p class="mission-text" id="missionNarrative">
+          Sisteminiz canlı olarak izleniyor. C# sensörleri Windows olaylarını ve WatchLogs klasörünü yakalayıp SQL kurallarıyla analiz ediyor.
+        </p>
+      </div>
+      <div class="mission-actions">
+        <button class="btn btn-ghost" id="btnAutopilotToggle" title="Açıkken yeni tespit edilen tüm saldırgan IP'leri elini sürmeden otomatik engeller">
+          <span class="autopilot-dot" id="autopilotDot"></span>
+          <span id="autopilotLabel">Otopilot: KAPALI</span>
+        </button>
+        <button class="btn btn-crimson" id="btnBlockAllThreats" title="Açık alarmlardaki ve şüpheli listedeki TÜM saldırgan IP'leri tek tıkla topluca engeller (Beyaz liste korunur)">
+          Tüm Saldırganları Engelle
+        </button>
+        <button class="btn btn-lime" id="btnOneClickScan" title="Yeni logları toplar ve tüm 6 SQL korelasyon kuralını tek tıkla çalıştırır">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          1-Tık Tara &amp; Analiz Et
+        </button>
+        <button class="btn btn-ghost" id="btnQuickSim" title="Bilgisayara zarar vermeden Brute-Force saldırısı simüle edip SQL alarmını test eder">
+          Saldırı Testi
+        </button>
+        <button class="btn btn-ghost" id="btnQuickWatcher" title="İzlenen klasöre anlık bir Firewall port tarama log dosyası bırakır">
+          FileWatcher Testi
+        </button>
+      </div>
+    </section>
+
+    <div id="collectorBanner" class="alert-banner hidden"></div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: KOMUTA MERKEZİ (Asimetrik Bento Grid + Radial Risk Gauge)    -->
+    <!-- =================================================================== -->
+    <section class="tab-section active" id="tab-overview">
+      <div class="hero-bento">
+        <!-- SOL HERO: Dairesel Risk Radarı -->
+        <div class="panel radar-panel" id="kpiRiskCard">
+          <div class="corner tl"></div><div class="corner tr"></div>
+          <div class="corner bl"></div><div class="corner br"></div>
+          <div class="panel-head">
+            <div>
+              <span class="kicker">YBS YÖNETİCİ İNDEKSİ</span>
+              <h2>Güvenlik Risk Radarı</h2>
+            </div>
+            <span class="status-pill" id="riskStatusPill">DÜŞÜK RİSK</span>
+          </div>
+
+          <div class="gauge-wrap">
+            <svg class="risk-gauge" viewBox="0 0 200 200">
+              <circle class="gauge-track" cx="100" cy="100" r="82" />
+              <circle class="gauge-arc" id="riskGaugeArc" cx="100" cy="100" r="82" stroke-dasharray="515.22" stroke-dashoffset="515.22" />
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-num" id="kpiRiskScore">0</div>
+              <div class="gauge-sub" id="kpiRiskLevel">GÜVENLİ</div>
+            </div>
+          </div>
+
+          <div class="explain-box">
+            <strong>Bu skor neden ve nasıl hesaplanır?</strong>
+            <span id="riskExplainText">Açık kritik/yüksek alarmlar, son 24 saatteki başarısız giriş yoğunluğu ve şüpheli IP sayısından dinamik üretilir (0–100).</span>
+          </div>
+        </div>
+
+        <!-- SAĞ HERO: 4 Taktik KPI + Canlı Sensör Matrisi -->
+        <div class="hero-right">
+          <div class="metric-grid">
+            <div class="metric-tile">
+              <div class="metric-top">
+                <span class="metric-label">TOPLAM LOG KAYDI</span>
+                <span class="metric-tag">SQL DEPO</span>
+              </div>
+              <div class="metric-val" id="kpiTotalLogs">0</div>
+              <div class="metric-foot" id="kpiLast24Logs">Son 24 saat: 0 kayıt</div>
+            </div>
+
+            <div class="metric-tile tile-amber">
+              <div class="metric-top">
+                <span class="metric-label">HATALI GİRİŞ (4625)</span>
+                <span class="metric-tag">BRUTE-FORCE</span>
+              </div>
+              <div class="metric-val" id="kpiFailedLogins">0</div>
+              <div class="metric-foot">1 dk'da 5+ deneme alarm üretir</div>
+            </div>
+
+            <div class="metric-tile tile-crimson">
+              <div class="metric-top">
+                <span class="metric-label">AÇIK TEHDİT ALARMI</span>
+                <span class="metric-tag">AKTİF</span>
+              </div>
+              <div class="metric-val" id="kpiOpenAlerts">0</div>
+              <div class="metric-foot" id="kpiAlertBreakdown">Kritik: 0 • Yüksek: 0</div>
+            </div>
+
+            <div class="metric-tile tile-violet">
+              <div class="metric-top">
+                <span class="metric-label">ŞÜPHELİ / ENGELLİ IP</span>
+                <span class="metric-tag">SOAR</span>
+              </div>
+              <div class="metric-val" id="kpiSuspiciousIps">0</div>
+              <div class="metric-foot" id="kpiBlockedIps">Firewall Engelli: 0</div>
+            </div>
+          </div>
+
+          <!-- Canlı Sensör Matrisi -->
+          <div class="panel sensor-panel">
+            <div class="panel-head">
+              <div>
+                <span class="kicker">GERÇEK ZAMANLI TELEMETRİ</span>
+                <h3>Aktif Veri Toplama Sensörleri</h3>
+              </div>
+              <span class="mono-badge" id="watchFolderChip">WatchLogs</span>
+            </div>
+            <p class="micro-explain">
+              <strong>Ne yapar?</strong> Bilgisayarınızın Windows günlüklerini (<code>EventLogWatcher</code>) ve log klasörünü (<code>FileSystemWatcher</code>) ~1,5 sn gecikmeyle yakalayıp SQL'e yazar.
+            </p>
+            <div class="sensor-grid" id="collectorStatesGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALİTİK GRAFİK SATIRI -->
+      <div class="analytics-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">ZAMAN SERİSİ ANALİZİ</span>
+              <h3>En Çok Saldırı Alan Saatler (24 Saat)</h3>
+            </div>
+            <span class="mono-badge">vw_HourlyLogTrend</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="trendChart"></canvas>
+          </div>
+          <div class="panel-note">Hangi saatlerde olay yoğunluğu ve başarısız oturum denemelerinin (4625) zirve yaptığını gösterir.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">OLAY PROFİLİ</span>
+              <h3>En Sık Karşılaşılan Olay Türleri</h3>
+            </div>
+            <span class="mono-badge">vw_TopEventTypes</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="eventTypesChart"></canvas>
+          </div>
+          <div class="panel-note">Sistemde en yoğun tetiklenen Windows güvenlik ve firewall olay kodlarını özetler.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">RİSK KIRILIMI</span>
+              <h3>Şiddet Dağılımı</h3>
+            </div>
+            <span class="mono-badge">vw_SeverityDistribution</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="severityChart"></canvas>
+          </div>
+          <div class="panel-note">Toplanan tüm kayıtların Critical, High, Medium ve Low oranları.</div>
+        </div>
+      </div>
+
+      <!-- ALT SATIR: CANLI TEHDİT KARTLARI + ŞÜPHELİ IP RADARI -->
+      <div class="ops-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">OTOMATİK KORELASYON ÇIKTISI</span>
+              <h3>Son Tespit Edilen Tehditler</h3>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="switchTab('alerts')">Tümünü Yönet →</button>
+          </div>
+          <div id="overviewAlertCards" class="incident-feed">
+            <div class="empty-state">Henüz açık tehdit yok. Yukarıdan <strong>1-Tık Saldırı Testi</strong> ile korelasyon motorunu anında deneyebilirsiniz.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">KAYNAK İTİBARI &amp; FİREWALL</span>
+              <h3>Şüpheli IP Radarı (24 Saat)</h3>
+            </div>
+            <button class="btn btn-crimson btn-sm" onclick="blockAllAttackingIps()">Tümünü Tek Tıkla Engelle</button>
+          </div>
+          <p class="micro-explain">
+            <strong>Neden burada?</strong> Hatalı giriş veya port taraması yapan IP'nin kimliğini <strong>İstihbarat</strong> ile sorgulayabilir, tek tıkla <strong>Firewall'da engelleyebilirsiniz</strong>.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kaynak IP</th>
+                  <th>4625</th>
+                  <th>4624</th>
+                  <th>Müdahale</th>
+                </tr>
+              </thead>
+              <tbody id="suspiciousIpsBody">
+                <tr><td colspan="4" class="empty">Şüpheli IP tespit edilmedi.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: TEHDİTLER / ALARMLAR                                         -->
+    <!-- =================================================================== -->
+    <section class="tab-section" id="tab-alerts">
+      <div class="context-bar">
+        <strong>Bu ekran ne işe yarar?</strong>
+        SQL kural motorunun yakaladığı tüm saldırı alarmlarını burada görür, her IP'nin tehdit istihbaratını tek tıkla sorgular, Firewall'da engeller ve olayın durumunu (<em>İncele / Çözüldü / Yanlış Pozitif</em>) yönetirsiniz.
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="kicker">OLAY MÜDAHALE MERKEZİ</span>
+            <h2>Güvenlik Alarmları</h2>
+          </div>
+          <div class="toolbar-inline">
+            <select id="alertStatusFilter">
+              <option value="">Tüm Durumlar</option>
+              <option value="Open">Açık (Open)</option>
+              <option value="Investigating">İnceleniyor</option>
+              <option value="Resolved">Çözüldü</option>
+              <option value="FalsePositive">Yanlış Pozitif</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="btnRefreshAlerts">Yenile</button>
+            <a class="btn btn-ghost btn-sm" href="/api/reports/alerts.csv">Excel (CSV)</a>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Seviye</th>
+                <th>Tehdit Başlığı &amp; SQL Analiz Özeti</th>
+                <th>Kaynak IP / Hedef</th>
+                <th>Sayı</th>
+                <th>Son Görülme</th>
+                <th>Durum</th>
+                <th>Tek Tık Aksiyon</th>
+              </tr>
+            </thead>
+            <tbody id="alertsTableBody">
+              <tr><td colspan="8" class="empty">Yükleniyor...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: CANLI AKIŞ / HAM LOGLAR                                      -->
+    <!-- =================================================================== -->
+    <section class="tab-section" id="tab-logs">
+      <div class="context-bar">
+        <strong>Bu ekran ne işe yarar?</strong>
+        Windows'tan (`Security`, `System`, `Application`) ve izlenen klasörden (`FileWatcher`) toplanan tüm ham olayları Event ID, şiddet, IP veya kullanıcı adına göre anlık filtreleyip Excel'e aktarabilirsiniz.
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="kicker">HAM TELEMETRİ ARŞİVİ</span>
+            <h2>Toplanan Güvenlik Logları</h2>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnExportLogsCsv">Filtreli Excel İndir</button>
+        </div>
+
+        <div class="filter-bar">
+          <select id="logChannelFilter">
+            <option value="">Tüm Kanallar</option>
+            <option value="Security">Security</option>
+            <option value="System">System</option>
+            <option value="Application">Application</option>
+            <option value="FileWatcher">FileWatcher (Klasör)</option>
+          </select>
+          <select id="logSeverityFilter">
+            <option value="">Tüm Seviyeler</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <input type="number" id="logEventIdFilter" placeholder="Event ID (4625, 5157...)" />
+          <input type="text" id="logSearchFilter" placeholder="IP, kullanıcı veya mesaj ara..." style="flex:1;min-width:200px;" />
+          <button class="btn btn-lime btn-sm" id="btnSearchLogs">Filtrele</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Zaman</th>
+                <th>Kanal</th>
+                <th>Event ID</th>
+                <th>Seviye</th>
+                <th>Kullanıcı</th>
+                <th>Kaynak IP / Port</th>
+                <th>Olay Özeti</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody">
+              <tr><td colspan="7" class="empty">Yükleniyor...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: SOAR & TEHDİT İSTİHBARATI                                    -->
+    <!-- =================================================================== -->
+    <section class="tab-section" id="tab-soar">
+      <div class="context-bar">
+        <strong>SOAR &amp; İstihbarat ne işe yarar?</strong>
+        Sadece alarm göstermekle kalmaz: kritik saldırıda telefonunuza <strong>Telegram / Discord</strong> mesajı atar, saldırgan IP'yi <strong>Windows Güvenlik Duvarı</strong>'nda engeller ve <strong>GeoIP / AbuseIPDB / VirusTotal</strong> üzerinden saldırganın kökenini sorgular.
+      </div>
+
+      <div class="ops-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">OTOMATİK MÜDAHALE &amp; BOTLAR</span>
+              <h3>SOAR Entegrasyon Ayarları</h3>
+            </div>
+            <span class="mono-badge">SQLite / SQL Server</span>
+          </div>
+          <form id="soarSettingsForm" class="stack-form">
+            <div class="field">
+              <label for="soarDiscord">Discord Webhook URL</label>
+              <input type="text" id="soarDiscord" placeholder="https://discord.com/api/webhooks/..." />
+            </div>
+            <div class="form-2">
+              <div class="field">
+                <label for="soarTgToken">Telegram Bot Token</label>
+                <input type="text" id="soarTgToken" placeholder="123456:ABC-DEF..." />
+              </div>
+              <div class="field">
+                <label for="soarTgChat">Telegram Chat ID</label>
+                <input type="text" id="soarTgChat" placeholder="987654321" />
+              </div>
+            </div>
+            <div class="form-2">
+              <div class="field">
+                <label for="soarAbuseKey">AbuseIPDB API Key (İsteğe Bağlı)</label>
+                <input type="text" id="soarAbuseKey" placeholder="Ücretsiz AbuseIPDB v2 anahtarı" />
+              </div>
+              <div class="field">
+                <label for="soarVtKey">VirusTotal API Key (İsteğe Bağlı)</label>
+                <input type="text" id="soarVtKey" placeholder="Ücretsiz VirusTotal v3 anahtarı" />
+              </div>
+            </div>
+            <div class="form-2">
+              <div class="field">
+                <label for="soarWatchDir">FileSystemWatcher İzlenen Klasör Yolu</label>
+                <input type="text" id="soarWatchDir" placeholder="%LOCALAPPDATA%\SIEMLite\WatchLogs" />
+              </div>
+              <div class="field">
+                <label for="soarBanDuration">Varsayılan Ban Süresi (Fail2Ban Otomatik Kaldırma)</label>
+                <select id="soarBanDuration">
+                  <option value="15">15 Dakika</option>
+                  <option value="30" selected>30 Dakika (Önerilen)</option>
+                  <option value="60">1 Saat</option>
+                  <option value="1440">24 Saat</option>
+                  <option value="0">Kalıcı (Süresiz)</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="check-line">
+              <input type="checkbox" id="soarAutoNotify" checked />
+              <span>Kritik / Yüksek alarmlarda Discord ve Telegram'a otomatik bildirim gönder</span>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" id="soarAutoBlock" />
+              <span>Kritik / Yüksek alarmlarda saldırgan IP'yi otomatik Firewall'da engelle</span>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" id="soarFirewallSim" checked />
+              <span>Güvenli Simülasyon Modu (kapatılırsa gerçek <code>netsh advfirewall</code> kuralı eklenir)</span>
+            </label>
+
+            <div class="toolbar-inline" style="margin-top:6px;">
+              <button type="submit" class="btn btn-lime">Ayarları Kaydet</button>
+              <button type="button" class="btn btn-ghost" id="btnTestNotify">Test Bildirimi Gönder</button>
+              <button type="button" class="btn btn-ghost" id="btnDropWatcherDemo">Klasöre Örnek Log Bırak</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">ANLIK İSTİHBARAT &amp; FİREWALL</span>
+              <h3>IP Sorgula ve Engelle</h3>
+            </div>
+            <span class="mono-badge">GeoIP Ücretsiz</span>
+          </div>
+          <p class="micro-explain">
+            Herhangi bir dış IP adresinin ülke, şehir, ISP, VPN/Proxy durumunu ve suistimal itibarını anında sorgulayın veya erişimini kesin.
+          </p>
+          <div class="filter-bar">
+            <input type="text" id="manualIpInput" placeholder="Örn: 185.220.101.42" style="flex:1;" />
+            <select id="manualBanDuration" title="Engelleme süresi">
+              <option value="">Varsayılan Süre</option>
+              <option value="15">15 dk</option>
+              <option value="30">30 dk</option>
+              <option value="60">1 saat</option>
+              <option value="1440">24 saat</option>
+              <option value="0">Kalıcı</option>
+            </select>
+            <button class="btn btn-violet btn-sm" id="btnLookupManualIp">İstihbarat</button>
+            <button class="btn btn-crimson btn-sm" id="btnBlockManualIp">Engelle</button>
+          </div>
+
+          <div id="inlineIntelBox" class="intel-inline hidden"></div>
+
+          <div class="panel-head" style="margin-top:20px;">
+            <div>
+              <span class="kicker">WINDOWS GÜVENLİK DUVARI (FAIL2BAN)</span>
+              <h3>Engellenen IP Listesi</h3>
+            </div>
+            <div class="toolbar-inline">
+              <button class="btn btn-crimson btn-sm" onclick="blockAllAttackingIps()">Tüm Saldırganları Engelle</button>
+              <button class="btn btn-ghost btn-sm" onclick="unblockAllActiveIps()">Tüm Engelleri Kaldır</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>IP Adresi</th>
+                  <th>Mod</th>
+                  <th>Kalan Süre</th>
+                  <th>Durum</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="blockedIpsBody">
+                <tr><td colspan="5" class="empty">Henüz engellenmiş IP yok.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEYAZ LİSTE (WHITELIST) + SOAR AKSİYON GÜNLÜĞÜ -->
+      <div class="ops-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">GÜVENLİ AĞ KORUMASI (WHITELIST)</span>
+              <h3>Beyaz Liste — Asla Engellenmeyecek IP'ler</h3>
+            </div>
+            <span class="mono-badge">IP &amp; CIDR (/24)</span>
+          </div>
+          <p class="micro-explain">
+            <strong>Neden gerekli?</strong> Kendi bilgisayarınız, ofis ağınız (ör. <code>192.168.1.0/24</code>) veya yöneticilerin IP'leri yanlışlıkla şifre hatası yapsa bile sistem tarafından engellenmez.
+          </p>
+          <div class="filter-bar">
+            <input type="text" id="wlIpInput" placeholder="IP veya CIDR (örn. 192.168.1.0/24)" style="flex:1;" />
+            <input type="text" id="wlLabelInput" placeholder="Açıklama (örn. Ofis Ağı)" style="flex:1;" />
+            <button class="btn btn-lime btn-sm" id="btnAddWhitelist">Beyaz Listeye Ekle</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>IP / CIDR</th>
+                  <th>Açıklama</th>
+                  <th>Eklenme</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="whitelistBody">
+                <tr><td colspan="4" class="empty">Yükleniyor...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">OTOMASYON KAYITLARI</span>
+              <h3>SOAR Aksiyon Denetim Günlüğü</h3>
+            </div>
+            <span class="mono-badge">SoarActionLogs</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Zaman</th>
+                  <th>Aksiyon</th>
+                  <th>Hedef</th>
+                  <th>Sonuç</th>
+                  <th>Detay</th>
+                </tr>
+              </thead>
+              <tbody id="soarActionsBody">
+                <tr><td colspan="5" class="empty">Henüz SOAR aksiyonu kaydedilmedi.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: KURALLAR & SİMÜLASYON                                        -->
+    <!-- =================================================================== -->
+    <section class="tab-section" id="tab-rules">
+      <div class="context-bar">
+        <strong>Korelasyon Kuralları ne işe yarar?</strong>
+        Basit filtreleme yerine zaman penceresi içinde olay ilişkisi kurar (ör. <em>1 dk içinde 5+ hatalı giriş</em>). Eşik değerlerini aşağıdan kod yazmadan değiştirebilir ve sağdaki 6 hazır senaryo ile tek tıkla canlı test edebilirsiniz.
+      </div>
+
+      <div class="ops-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">SQL KORELASYON MOTORU</span>
+              <h3>Aktif Tespit Kuralları</h3>
+            </div>
+            <span class="mono-badge">DetectionRules</span>
+          </div>
+          <div id="rulesContainer" class="rules-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">CANLI DEMO LABORATUVARI</span>
+              <h3>Tek Tık Saldırı Senaryoları</h3>
+            </div>
+            <span class="mono-badge">Güvenli Test</span>
+          </div>
+          <p class="micro-explain">
+            Bilgisayarınıza hiçbir zarar vermez; gerçek Windows güvenlik olayı formatında test kayıtları üretip SQL + SOAR tepkisini 1 saniyede gösterir.
+          </p>
+
+          <div class="scenario-grid">
+            <button type="button" class="scenario-btn sc-crimson" onclick="runQuickScenario('bruteforce')">
+              <span class="sc-title">Brute-Force Saldırısı</span>
+              <span class="sc-desc">1 dk içinde 7x Event 4625 hatalı giriş üretir</span>
+            </button>
+            <button type="button" class="scenario-btn sc-crimson" onclick="runQuickScenario('compromise')">
+              <span class="sc-title">Hesap Ele Geçirme</span>
+              <span class="sc-desc">6x 4625 sonrası başarılı 4624 korelasyonu</span>
+            </button>
+            <button type="button" class="scenario-btn sc-amber" onclick="runQuickScenario('afterhours')">
+              <span class="sc-title">Mesai Dışı Erişim (03:15)</span>
+              <span class="sc-desc">Gece 02:00–06:00 admin + kritik dosya erişimi</span>
+            </button>
+            <button type="button" class="scenario-btn sc-amber" onclick="runQuickScenario('portscan')">
+              <span class="sc-title">Port Taraması (15 Port)</span>
+              <span class="sc-desc">Tek IP'den 15 farklı porta tarama paketi</span>
+            </button>
+            <button type="button" class="scenario-btn sc-violet" onclick="runQuickScenario('spray')">
+              <span class="sc-title">Password Spraying</span>
+              <span class="sc-desc">Tek IP'den 5 farklı kullanıcıya parola denemesi</span>
+            </button>
+            <button type="button" class="scenario-btn sc-lime" onclick="dropWatcherDemoFile()">
+              <span class="sc-title">FileSystemWatcher Testi</span>
+              <span class="sc-desc">WatchLogs klasörüne canlı .log dosyası bırakır</span>
+            </button>
+          </div>
+
+          <form id="simForm" class="stack-form" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+            <div class="form-2">
+              <div class="field">
+                <label for="simIp">Özel Saldırgan IP (opsiyonel)</label>
+                <input type="text" id="simIp" placeholder="Örn: 185.220.101.42" />
+              </div>
+              <div class="field">
+                <label for="simUser">Hedef Kullanıcı</label>
+                <input type="text" id="simUser" value="Administrator" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="simCount">Hatalı Giriş Sayısı (Event 4625)</label>
+              <input type="number" id="simCount" value="7" min="3" max="50" />
+            </div>
+            <label class="check-line">
+              <input type="checkbox" id="simSpray" />
+              <span>Password Spraying (farklı hesaplara dağıt)</span>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" id="simSuccess" />
+              <span>Sonrasında Başarılı Giriş (Event 4624) ekle — Kritik Alarm</span>
+            </label>
+            <button type="submit" class="btn btn-crimson full-width">Özel Senaryoyu Başlat</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 6: MİMARİ & HAKKINDA (EMİR ULUAY)                               -->
+    <!-- =================================================================== -->
+    <section class="tab-section" id="tab-about">
+      <div class="panel about-hero">
+        <div class="about-top">
+          <div>
+            <span class="kicker">SİBER GÜVENLİK MİMARİSİ &amp; PROJE KÜNYESİ</span>
+            <h2>SIEM Lite — Yeni Nesil Güvenlik Logları Analiz &amp; SOAR Platformu</h2>
+            <p class="about-lead">
+              Windows sistemlerinden canlı güvenlik telemetrisi toplayan, SQL tabanlı korelasyon kurallarıyla saldırıları tespit eden
+              ve Discord/Telegram bildirimi + Windows Firewall engellemesiyle otomatik müdahale eden bağımsız güvenlik yazılımı.
+            </p>
+          </div>
+          <div class="author-card">
+            <span class="kicker">GELİŞTİRİCİ / YAPAN KİŞİ</span>
+            <div class="author-big">Emir Uluay</div>
+            <div class="author-sub">Sürüm 1.0.0 • C# + SQLite / MS SQL Server</div>
+          </div>
+        </div>
+
+        <!-- 5 Adımlı Çalışma Şeması -->
+        <div class="pipeline-strip">
+          <div class="pipe-step">
+            <div class="pipe-num">01</div>
+            <div class="pipe-title">Canlı Toplama</div>
+            <div class="pipe-desc">C# <code>EventLogWatcher</code> ve <code>FileSystemWatcher</code> olayları ~1,5 sn içinde yakalar.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">02</div>
+            <div class="pipe-title">XML Ayrıştırma</div>
+            <div class="pipe-desc">Dil bağımsız olarak IP, kullanıcı, hedef port ve hata kodunu çıkarıp SQL'e yazar.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">03</div>
+            <div class="pipe-title">SQL Korelasyon</div>
+            <div class="pipe-desc">Brute-Force, Password Spray, Mesai Dışı Erişim ve Port Tarama kurallarını işletir.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">04</div>
+            <div class="pipe-title">SOAR Müdahale</div>
+            <div class="pipe-desc">Discord/Telegram mesajı atar, IP'yi Windows Firewall'da tek tıkla veya otomatik engeller.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">05</div>
+            <div class="pipe-title">YBS Raporlama</div>
+            <div class="pipe-desc">0–100 Risk Skoru, grafikler, GeoIP istihbaratı ve tek tıkla PDF / Excel raporu sunar.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ops-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">NEDEN ÖNEMLİDİR?</span>
+              <h3>Ne Yapar ve Ne İşe Yarar?</h3>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Görünmeyeni Görünür Kılar:</strong> Arka planda yapılan şifre denemelerini, gece yarısı yetkili girişlerini ve port taramalarını tek komuta ekranında toplar.</li>
+            <li><strong>Sıfır Kurulumla Çalışır:</strong> Varsayılan gömülü SQLite motoru sayesinde harici sunucu kurmadan çift tıklamayla açılır; istendiğinde kurumsal MS SQL Server'a bağlanır.</li>
+            <li><strong>Sadece Tespit Etmez, Müdahale Eder:</strong> Şüpheli IP'yi GeoIP / AbuseIPDB / VirusTotal ile doğrular ve Windows Güvenlik Duvarı üzerinden erişimini keser.</li>
+            <li><strong>Yönetim ve Denetim İçin Hazır Çıktı:</strong> Tek tıkla <strong>Emir Uluay</strong> imzalı Olay Müdahale PDF raporu ve Türkçe Excel (CSV) arşivi oluşturur.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">TEHDİT SÖZLÜĞÜ</span>
+              <h3>İzlenen Temel Windows Event ID'leri</h3>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Event ID</th><th>Ne Anlama Gelir?</th><th>Risk</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono"><strong>4625</strong></td><td>Başarısız oturum açma (1 dk'da 5+ deneme = Brute-Force)</td><td><span class="badge sev-High">HIGH</span></td></tr>
+                <tr><td class="mono"><strong>4624</strong></td><td>Başarılı oturum açma (4625 sonrası korelasyon + gece kontrolü)</td><td><span class="badge sev-Medium">CORR</span></td></tr>
+                <tr><td class="mono"><strong>4672 / 4663</strong></td><td>Özel yönetici yetkisi / Kritik dosya erişimi (02:00–06:00)</td><td><span class="badge sev-High">HIGH</span></td></tr>
+                <tr><td class="mono"><strong>5157 / 5152</strong></td><td>Firewall bağlantı/paket engeli (8+ farklı port = Port Taraması)</td><td><span class="badge sev-High">HIGH</span></td></tr>
+                <tr><td class="mono"><strong>4740 / 1102</strong></td><td>Hesap kilitlenmesi / Güvenlik günlüğünün silinmesi</td><td><span class="badge sev-Critical">CRIT</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Threat Intel Modal -->
+  <div id="intelModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">DIŞ KAYNAK ZENGİNLEŞTİRME</span>
+          <h3>Tehdit İstihbaratı Raporu</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeIntelModal()">Kapat</button>
+      </div>
+      <div id="intelModalBody">Sorgulanıyor...</div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="/js/app.js"></script>
+</body>
+</html>
